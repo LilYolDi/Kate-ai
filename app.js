@@ -1,4 +1,3 @@
-
 const chat = document.getElementById("chat");
 const messageInput = document.getElementById("message");
 const sendButton = document.getElementById("send");
@@ -42,7 +41,6 @@ let lastLaunchTime = 0;
 const AUDIO_BUFFER_SECONDS = 0.20;
 const AUDIO_MIN_AHEAD_SECONDS = 0.06;
 
-
 // =====================================================
 // РЕЖИМЫ КАТИ
 // =====================================================
@@ -54,6 +52,7 @@ function normalizeKatyaMode(value) {
 
   if (mode === "bdsm") return "bdsm";
   if (mode === "wife") return "wife";
+  if (mode === "advisor") return "advisor";
 
   return "normal";
 }
@@ -70,8 +69,6 @@ function saveKatyaMode() {
   }
 }
 
-
-
 function createKatyaModeSwitcher() {
   if (document.getElementById("katyaModeSwitcher")) return;
 
@@ -84,23 +81,19 @@ function createKatyaModeSwitcher() {
       left: 50%;
       transform: translateX(-50%);
       z-index: 100;
-
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 2px;
-
       padding: 3px;
       border-radius: 22px;
       background: rgba(25, 18, 29, .96);
       border: 1px solid rgba(255,255,255,.15);
       box-shadow: 0 3px 12px rgba(0,0,0,.25);
       backdrop-filter: blur(12px);
-
       width: max-content;
-      max-width: calc(100vw - 110px);
+      max-width: calc(100vw - 20px);
       box-sizing: border-box;
-
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
@@ -120,9 +113,7 @@ function createKatyaModeSwitcher() {
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition:
-        background .2s ease,
-        transform .2s ease;
+      transition: background .2s ease, transform .2s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -140,13 +131,17 @@ function createKatyaModeSwitcher() {
       background: linear-gradient(135deg, #9b285e, #e34b91);
     }
 
+    #katyaModeSwitcher button.active[data-mode="advisor"] {
+      background: linear-gradient(135deg, #6545c7, #a36bea);
+    }
+
     #katyaModeSwitcher button:active {
       transform: scale(.96);
     }
 
     @media (max-width: 420px) {
       #katyaModeSwitcher {
-        max-width: calc(100vw - 100px);
+        max-width: calc(100vw - 12px);
         gap: 1px;
         padding: 3px;
       }
@@ -178,6 +173,11 @@ function createKatyaModeSwitcher() {
       aria-label="Катя Жена">
       💍 Жена
     </button>
+
+    <button type="button" data-mode="advisor"
+      aria-label="Катя Советница">
+      🧠 Советница
+    </button>
   `;
 
   document.body.appendChild(switcher);
@@ -188,7 +188,7 @@ function createKatyaModeSwitcher() {
     });
   });
 
-  const modes = ["normal", "bdsm", "wife"];
+  const modes = ["normal", "bdsm", "wife", "advisor"];
 
   let startX = 0;
   let startY = 0;
@@ -276,8 +276,6 @@ function createKatyaModeSwitcher() {
   updateKatyaModeSwitcher();
 }
 
-
-
 function updateKatyaModeSwitcher() {
   const switcher = document.getElementById("katyaModeSwitcher");
   if (!switcher) return;
@@ -305,10 +303,14 @@ function changeKatyaMode(newMode) {
   const notifications = {
     normal: "Режим изменён. Я снова обычная Катя. ❤️",
     bdsm: "Режим изменён. Теперь я Госпожа Катя. 👠",
-    wife: "Режим изменён. Теперь я Катя Жена. 💍"
+    wife: "Режим изменён. Теперь я Катя Жена. 💍",
+    advisor: "Режим изменён. Теперь я Советница Катя. 🧠"
   };
 
-  addMessage(notifications[katyaMode] || notifications.normal, "katya");
+  addMessage(
+    notifications[katyaMode] || notifications.normal,
+    "katya"
+  );
 
   if (wasVoiceActive) {
     stopVoiceMode();
@@ -322,7 +324,6 @@ function changeKatyaMode(newMode) {
     }, 400);
   }
 }
-
 
 // =====================================================
 // ГОЛОСОВАЯ АКТИВАЦИЯ
@@ -466,7 +467,6 @@ window.onYouTubeIframeAPIReady = function() {
   initializeYouTubePlayer();
 };
 
-// Если API загрузился раньше app.js.
 if (window.YT && window.YT.Player) {
   initializeYouTubePlayer();
 }
@@ -711,7 +711,6 @@ function detectMusicCommand(text) {
 
   if (!normalized) return null;
 
-  // Выключение музыки.
   if (
     /^(катя )?(выключи|останови|закончи) музыку$/.test(normalized) ||
     /^(катя )?(выключи|останови) плеер$/.test(normalized)
@@ -719,14 +718,12 @@ function detectMusicCommand(text) {
     return { action: "stop" };
   }
 
-  // Пауза.
   if (
     /^(катя )?(пауза|поставь на паузу|приостанови музыку|останови песню)$/.test(normalized)
   ) {
     return { action: "pause" };
   }
 
-  // Продолжение.
   if (
     /^(катя )?(продолжи|возобнови|продолжай) (музыку|воспроизведение)$/.test(normalized) ||
     /^(катя )?(продолжай|играй дальше)$/.test(normalized)
@@ -734,7 +731,6 @@ function detectMusicCommand(text) {
     return { action: "resume" };
   }
 
-  // Следующая песня.
   if (
     /^(катя )?(следующая|следующий|дальше|переключи песню)$/.test(normalized) ||
     /^(катя )?(включи следующую песню|следующий трек)$/.test(normalized)
@@ -742,14 +738,12 @@ function detectMusicCommand(text) {
     return { action: "next" };
   }
 
-  // Предыдущая песня.
   if (
     /^(катя )?(предыдущая песня|предыдущий трек|верни предыдущую песню)$/.test(normalized)
   ) {
     return { action: "previous" };
   }
 
-  // Громкость.
   if (
     /^(катя )?(сделай )?(музыку )?(громче|погромче)$/.test(normalized) ||
     /^(катя )?увеличь громкость$/.test(normalized)
@@ -764,7 +758,6 @@ function detectMusicCommand(text) {
     return { action: "volumeDown" };
   }
 
-  // Включить музыку без названия.
   if (
     /^(катя )?(включи|запусти|поставь|найди) музыку$/.test(normalized) ||
     /^(катя )?хочу послушать музыку$/.test(normalized)
@@ -772,7 +765,6 @@ function detectMusicCommand(text) {
     return { action: "open" };
   }
 
-  // Поиск конкретной песни или исполнителя.
   const searchPatterns = [
     /^(?:катя )?(?:включи|поставь|найди|запусти|сыграй) песню (.+)$/,
     /^(?:катя )?(?:включи|поставь|найди|запусти|сыграй) музыку (?:исполнителя )?(.+)$/,
@@ -1718,7 +1710,6 @@ function finishInputTranscription() {
 
   recordKatyaMessage("user", recognizedText);
 
-  // Сначала проверяем музыкальные команды.
   if (handleMusicCommand(recognizedText)) return;
 
   const appKey = detectAppCommand(recognizedText);
@@ -1799,7 +1790,17 @@ function speakWakeGreeting() {
     return;
   }
 
-  const greeting = new SpeechSynthesisUtterance("Я слушаю");
+  const greetings = {
+    normal: "Я слушаю",
+    bdsm: "Говори. Госпожа слушает.",
+    wife: "Да, дорогой? Я слушаю.",
+    advisor: "Говори. Советница слушает."
+  };
+
+  const greeting = new SpeechSynthesisUtterance(
+    greetings[katyaMode] || greetings.normal
+  );
+
   greeting.lang = "ru-RU";
   greeting.rate = 1;
 
@@ -1908,7 +1909,18 @@ function processGeminiMessage(message) {
   if (!message) return;
 
   if (message.type === "ready") {
-    setStatus("Катя подключена. Можешь говорить.");
+    const readyMessages = {
+      normal: "Катя подключена. Можешь говорить.",
+      bdsm: "Госпожа Катя подключена. Можешь говорить.",
+      wife: "Катя Жена подключена. Я слушаю.",
+      advisor: "Советница Катя подключена. Говори, что тебе нужно."
+    };
+
+    setStatus(
+      readyMessages[message.mode || katyaMode] ||
+      readyMessages.normal
+    );
+
     setOrb(true);
 
     if (wakeGreetingPending) speakWakeGreeting();
@@ -2414,8 +2426,8 @@ async function startVoiceMode() {
       : "ws:";
 
     const newSocket = new WebSocket(
-  `${protocol}//${location.host}/live?mode=${encodeURIComponent(katyaMode)}`
-);
+      `${protocol}//${location.host}/live?mode=${encodeURIComponent(katyaMode)}`
+    );
 
     socket = newSocket;
 
@@ -2538,7 +2550,6 @@ function stopVoiceMode() {
   restartWakeWordListening();
 }
 
-
 // =====================================================
 // ТЕКСТОВЫЙ ЧАТ — GEMINI
 // =====================================================
@@ -2553,34 +2564,27 @@ async function sendTextMessage() {
 
   messageInput.value = "";
 
-  // Если Катя ожидает название разговора.
   if (katyaWaitingForTitle) {
     katyaWaitingForTitle = false;
     saveKatyaConversation(message);
     return;
   }
 
-  // Команда сохранения истории.
   if (handleKatyaSaveCommand(message)) {
     addMessage(message, "user");
     return;
   }
 
-  // Сохраняем предыдущую историю ДО добавления нового сообщения.
   const previousHistory = getKatyaHistoryForAI();
 
-  // Показываем сообщение пользователя.
   addMessage(message, "user");
 
-  // Сохраняем в общую историю Кати.
   recordKatyaMessage("user", message);
 
-  // Обработка музыкальных команд.
   if (handleMusicCommand(message)) {
     return;
   }
 
-  // Обработка запуска приложений.
   const appKey = detectAppCommand(message);
 
   if (appKey) {
@@ -2603,10 +2607,10 @@ async function sendTextMessage() {
       },
 
       body: JSON.stringify({
-  message: message,
-  mode: katyaMode,
-  history: previousHistory.slice(-40)
-})
+        message: message,
+        mode: katyaMode,
+        history: previousHistory.slice(-40)
+      })
     });
 
     let data;
@@ -2627,13 +2631,10 @@ async function sendTextMessage() {
       data.reply || "Не получилось получить ответ."
     ).trim();
 
-    // Отображаем ответ Кати.
     addMessage(reply, "katya");
 
-    // Сохраняем ответ в общую историю разговоров.
     recordKatyaMessage("model", reply);
 
-    // Синхронизируем историю для Gemini Live.
     history = getKatyaHistoryForAI();
 
     console.log("Текстовый ответ Кати получен.");
@@ -2660,8 +2661,10 @@ async function sendTextMessage() {
 }
 
 // =====================================================
-// КНОПКИ ТЕКСТОВОГО ЧАТА
+// КНОПКИ
 // =====================================================
+
+// Один обработчик отправки — без дублирования.
 
 if (sendButton) {
   sendButton.addEventListener("click", sendTextMessage);
@@ -2674,23 +2677,6 @@ if (messageInput) {
       !event.shiftKey
     ) {
       event.preventDefault();
-      sendTextMessage();
-    }
-  });
-}
-
-
-// =====================================================
-// КНОПКИ
-// =====================================================
-
-if (sendButton) {
-  sendButton.addEventListener("click", sendTextMessage);
-}
-
-if (messageInput) {
-  messageInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
       sendTextMessage();
     }
   });
@@ -2757,8 +2743,6 @@ window.addEventListener("focus", () => {
 window.addEventListener("load", () => {
   setTimeout(() => {
     startWakeWordListening();
-
-    // Проверяем, готов ли YouTube API.
     initializeYouTubePlayer();
   }, 1000);
 });
@@ -2778,13 +2762,6 @@ window.addEventListener("beforeunload", () => {
   stopWakeWordListening();
   stopVoiceMode();
 });
-
-// =====================================================
-// ОБРАБОТКА ГОЛОСОВЫХ КОМАНД ИСТОРИИ
-// =====================================================
-
-// finishInputTranscription записывает голосовые сообщения
-// и обрабатывает команды сохранения разговоров.
 
 // =====================================================
 // ИНИЦИАЛИЗАЦИЯ ИСТОРИИ
